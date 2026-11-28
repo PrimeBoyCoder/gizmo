@@ -50,6 +50,14 @@
       position: relative;
     }
 
+    .header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
     .header-badge {
       display: inline-flex;
       align-items: center;
@@ -62,7 +70,24 @@
       font-weight: 600;
       letter-spacing: 0.04em;
       text-transform: uppercase;
-      margin-bottom: 12px;
+    }
+
+    .dev-skip-btn {
+      background: rgba(250, 204, 21, 0.18);
+      color: #fef08a;
+      border: 1px dashed rgba(250, 204, 21, 0.6);
+      padding: 5px 11px;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 0.74rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .dev-skip-btn:hover {
+      background: rgba(250, 204, 21, 0.3);
+      color: #ffffff;
     }
 
     .header h1 {
@@ -87,10 +112,14 @@
       text-transform: uppercase;
       letter-spacing: 0.06em;
       color: var(--text-muted);
-      margin-bottom: 14px;
+      margin: 22px 0 14px;
       display: flex;
       align-items: center;
       gap: 8px;
+    }
+
+    .section-title:first-child {
+      margin-top: 0;
     }
 
     .section-title::after {
@@ -104,7 +133,7 @@
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 16px;
-      margin-bottom: 20px;
+      margin-bottom: 16px;
     }
 
     @media (max-width: 500px) {
@@ -126,6 +155,21 @@
       font-weight: 600;
       color: #334155;
       margin-bottom: 6px;
+    }
+
+    .price-tag {
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--primary);
+      background: #dcfce7;
+      padding: 2px 8px;
+      border-radius: 999px;
+      margin-left: 6px;
+    }
+
+    .price-tag.free {
+      color: #0369a1;
+      background: #e0f2fe;
     }
 
     input[type="text"],
@@ -151,7 +195,14 @@
       box-shadow: 0 0 0 4px var(--ring);
     }
 
-    /* Stepper Control for Adults & Children */
+    .field-hint {
+      display: block;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-top: 5px;
+    }
+
+    /* Stepper Control */
     .stepper {
       display: flex;
       align-items: center;
@@ -171,9 +222,6 @@
       font-weight: 700;
       cursor: pointer;
       transition: background 0.15s;
-      margin: 0;
-      padding: 0;
-      border-radius: 0;
     }
 
     .stepper button:hover {
@@ -306,6 +354,81 @@
       color: var(--text-muted);
     }
 
+    /* Payment Summary & Methods */
+    .payment-card {
+      background: #f8fafc;
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+    }
+
+    .price-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.88rem;
+      color: #475569;
+      margin-bottom: 8px;
+    }
+
+    .price-row.total {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1.5px dashed #cbd5e1;
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--primary);
+      margin-bottom: 16px;
+    }
+
+    .payment-methods {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    @media (max-width: 500px) {
+      .payment-methods { grid-template-columns: 1fr; }
+    }
+
+    .pay-option {
+      position: relative;
+      cursor: pointer;
+      margin: 0;
+    }
+
+    .pay-option input[type="radio"] {
+      position: absolute;
+      opacity: 0;
+    }
+
+    .pay-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      padding: 12px 8px;
+      background: #ffffff;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: #334155;
+      text-align: center;
+      transition: all 0.2s ease;
+    }
+
+    .pay-option input[type="radio"]:checked + .pay-box {
+      border-color: var(--primary);
+      background: #f0fdf4;
+      color: var(--primary);
+      box-shadow: 0 0 0 3px var(--ring);
+    }
+
+    .pay-subinput {
+      margin-top: 12px;
+    }
+
     /* Rules Box */
     .rules-box {
       background: #fffbeb;
@@ -358,10 +481,16 @@
       cursor: pointer;
     }
 
-    /* Submit Button & Spinner */
+    /* Submit Buttons & Spinner */
+    .action-group {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 24px;
+    }
+
     .submit-btn {
       width: 100%;
-      margin-top: 24px;
       padding: 14px 20px;
       background: var(--primary);
       color: white;
@@ -390,6 +519,25 @@
       cursor: not-allowed;
     }
 
+    .dev-submit-btn {
+      width: 100%;
+      padding: 10px 16px;
+      background: #f1f5f9;
+      color: #475569;
+      border: 1.5px dashed #94a3b8;
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .dev-submit-btn:hover:not(:disabled) {
+      background: #e2e8f0;
+      color: #0f172a;
+    }
+
     .spinner {
       width: 18px;
       height: 18px;
@@ -408,29 +556,70 @@
       to { transform: rotate(360deg); }
     }
 
-    /* Status Alert Banner */
+    /* Status Alert Banner & Image Download Card */
     #status {
       margin-top: 18px;
-      padding: 12px 16px;
-      border-radius: 10px;
-      font-size: 0.88rem;
+      padding: 16px;
+      border-radius: 12px;
+      font-size: 0.9rem;
       font-weight: 600;
       text-align: center;
+      line-height: 1.5;
       display: none;
     }
 
     #status.info { display: block; background: #f1f5f9; color: #334155; border: 1px solid #cbd5e1; }
     #status.success { display: block; background: #dcfce7; color: #166534; border: 1px solid #86efac; }
     #status.error { display: block; background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
+
+    #ticketDownloadBox {
+      display: none;
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid #86efac;
+      text-align: center;
+    }
+
+    #ticketPreviewImg {
+      max-width: 100%;
+      border-radius: 10px;
+      border: 1px solid #bbf7d0;
+      margin-bottom: 12px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+      display: none;
+    }
+
+    .download-img-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      padding: 12px 18px;
+      background: #15803d;
+      color: #ffffff;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 0.92rem;
+      border-radius: 10px;
+      transition: background 0.2s ease;
+    }
+
+    .download-img-btn:hover {
+      background: #166534;
+    }
   </style>
 </head>
 <body>
 
   <div class="container">
     <div class="header">
-      <div class="header-badge">Instant Digital Pass</div>
+      <div class="header-top">
+        <div class="header-badge">AI-Verified Digital Pass</div>
+        <button type="button" class="dev-skip-btn" onclick="fillDevDefaults()">⚡ Dev Auto-Fill</button>
+      </div>
       <h1>🦁 City Zoo Entry Ticket</h1>
-      <p>Verify visitor IDs online and download your official PDF pass.</p>
+      <p>Submit your IDs for AI verification and confirm via email to receive your pass.</p>
     </div>
 
     <form id="zooForm">
@@ -444,6 +633,7 @@
         <div class="field">
           <label for="email">Email Address</label>
           <input type="email" id="email" name="email" placeholder="you@example.com" required />
+          <span class="field-hint">Verification link & ticket pass will be sent here.</span>
         </div>
       </div>
 
@@ -451,7 +641,7 @@
 
       <div class="grid-2">
         <div class="field">
-          <label for="numAdults">Adults (Age 12+)</label>
+          <label for="numAdults">Adults (12+) <span class="price-tag">₹100 each</span></label>
           <div class="stepper">
             <button type="button" onclick="adjustCount('numAdults', -1, 1, 10)">−</button>
             <input type="number" id="numAdults" name="numAdults" min="1" max="10" value="1" readonly required />
@@ -460,7 +650,7 @@
         </div>
 
         <div class="field">
-          <label for="numChildren">Children (Below 12)</label>
+          <label for="numChildren">Children (&lt;12) <span class="price-tag free">FREE</span></label>
           <div class="stepper">
             <button type="button" onclick="adjustCount('numChildren', -1, 0, 10)">−</button>
             <input type="number" id="numChildren" name="numChildren" min="0" max="10" value="0" readonly required />
@@ -470,9 +660,46 @@
       </div>
 
       <div class="section-title">Adult ID Verification</div>
-
-      <!-- Dynamic Adult Name & ID Proof pairs render here -->
       <div id="adultsContainer"></div>
+
+      <div class="section-title">Payment Summary & Method</div>
+      <div class="payment-card">
+        <div class="price-row">
+          <span id="adultBreakdown">Adults (1 × ₹100)</span>
+          <span id="adultSubtotal">₹100</span>
+        </div>
+        <div class="price-row">
+          <span id="childBreakdown">Children (0 × ₹0)</span>
+          <span>₹0 (Free)</span>
+        </div>
+        <div class="price-row total">
+          <span>Total Payable</span>
+          <span id="totalAmountDisplay">₹100</span>
+        </div>
+
+        <input type="hidden" id="totalAmount" name="totalAmount" value="100" />
+        <input type="hidden" id="paymentStatus" name="paymentStatus" value="PAID" />
+
+        <label style="margin-bottom: 8px;">Select Payment Method</label>
+        <div class="payment-methods">
+          <label class="pay-option">
+            <input type="radio" name="paymentMethod" value="UPI" checked onchange="togglePaymentInput()" />
+            <div class="pay-box">📱<span>UPI / QR</span></div>
+          </label>
+          <label class="pay-option">
+            <input type="radio" name="paymentMethod" value="Card" onchange="togglePaymentInput()" />
+            <div class="pay-box">💳<span>Debit / Credit</span></div>
+          </label>
+          <label class="pay-option">
+            <input type="radio" name="paymentMethod" value="NetBanking" onchange="togglePaymentInput()" />
+            <div class="pay-box">🏦<span>Net Banking</span></div>
+          </label>
+        </div>
+
+        <div class="pay-subinput" id="paymentReferenceBox">
+          <input type="text" id="paymentReference" name="paymentReference" placeholder="Enter UPI ID (e.g., rohan@okaxis)" />
+        </div>
+      </div>
 
       <div class="rules-box">
         <div class="rules-title">📋 Zoo Rules & Regulations</div>
@@ -488,22 +715,44 @@
         </label>
       </div>
 
-      <button type="submit" id="submitBtn" class="submit-btn">
-        <span class="spinner"></span>
-        <span id="btnText">Verify IDs & Generate Ticket PDF</span>
-      </button>
+      <div class="action-group">
+        <button type="submit" id="submitBtn" class="submit-btn">
+          <span class="spinner"></span>
+          <span id="btnText">Pay ₹100 & Verify Email</span>
+        </button>
 
-      <div id="status"></div>
+        <button type="button" id="devSkipBtn" class="dev-submit-btn" onclick="submitWithDevSkip()">
+          🛠️ Developer Skip Payment & Submit Now
+        </button>
+      </div>
+
+      <div id="status">
+        <div id="statusMessage"></div>
+        <div id="ticketDownloadBox">
+          <img id="ticketPreviewImg" alt="Your City Zoo Ticket" />
+          <a id="downloadImgBtn" class="download-img-btn" download="Zoo-Ticket.png">
+            ⬇️ Download Ticket Image
+          </a>
+        </div>
+      </div>
     </form>
   </div>
 
   <script>
+    const ADULT_PRICE = 100;
     const bookingDateInput = document.getElementById("bookingDate");
+    const emailInput = document.getElementById("email");
     const numAdultsInput = document.getElementById("numAdults");
+    const numChildrenInput = document.getElementById("numChildren");
     const adultsContainer = document.getElementById("adultsContainer");
     const zooForm = document.getElementById("zooForm");
     const statusEl = document.getElementById("status");
+    const statusMessage = document.getElementById("statusMessage");
+    const ticketDownloadBox = document.getElementById("ticketDownloadBox");
+    const ticketPreviewImg = document.getElementById("ticketPreviewImg");
+    const downloadImgBtn = document.getElementById("downloadImgBtn");
     const submitBtn = document.getElementById("submitBtn");
+    const devSkipBtn = document.getElementById("devSkipBtn");
     const btnText = document.getElementById("btnText");
 
     // 1. Set today's exact local date as default
@@ -515,7 +764,34 @@
     bookingDateInput.value = todayStr;
     bookingDateInput.min = todayStr;
 
-    // 2. Stepper button handler
+    // 2. Price Calculation Updater
+    function updatePricing() {
+      const adults = Math.max(1, parseInt(numAdultsInput.value, 10) || 1);
+      const children = Math.max(0, parseInt(numChildrenInput.value, 10) || 0);
+      const total = adults * ADULT_PRICE;
+
+      document.getElementById("adultBreakdown").textContent = `Adults (${adults} × ₹${ADULT_PRICE})`;
+      document.getElementById("adultSubtotal").textContent = `₹${total}`;
+      document.getElementById("childBreakdown").textContent = `Children (${children} × ₹0)`;
+      document.getElementById("totalAmountDisplay").textContent = `₹${total}`;
+      document.getElementById("totalAmount").value = total;
+      btnText.textContent = `Pay ₹${total} & Verify Email`;
+    }
+
+    // 3. Payment Method Placeholder Switcher
+    function togglePaymentInput() {
+      const selected = document.querySelector('input[name="paymentMethod"]:checked').value;
+      const refInput = document.getElementById("paymentReference");
+      if (selected === "UPI") {
+        refInput.placeholder = "Enter UPI ID (e.g., rohan@okaxis)";
+      } else if (selected === "Card") {
+        refInput.placeholder = "Last 4 digits or Cardholder Name (e.g., 4242)";
+      } else {
+        refInput.placeholder = "Bank Name (e.g., HDFC Bank)";
+      }
+    }
+
+    // 4. Stepper button handler
     function adjustCount(inputId, delta, min, max) {
       const input = document.getElementById(inputId);
       const current = parseInt(input.value, 10) || min;
@@ -523,10 +799,11 @@
       if (next !== current) {
         input.value = next;
         if (inputId === "numAdults") renderAdultFields();
+        updatePricing();
       }
     }
 
-    // 3. Render Adult Name + Custom ID Dropzone pairs dynamically
+    // 5. Render Adult Name + Custom ID Dropzone pairs dynamically
     function renderAdultFields() {
       const count = Math.max(1, Math.min(10, parseInt(numAdultsInput.value, 10) || 1));
       adultsContainer.innerHTML = "";
@@ -574,20 +851,74 @@
       }
     }
 
-    renderAdultFields();
-
-    // 4. Submit FormData to Vercel API & download returned PDF
-    function setStatus(type, message) {
-      statusEl.className = type;
-      statusEl.textContent = message;
+    // 6. Developer Helpers (Auto-Fill & Skip Payment)
+    function fillDevDefaults() {
+      if (!emailInput.value) emailInput.value = "testprofileatp@gmail.com";
+      const count = parseInt(numAdultsInput.value, 10) || 1;
+      for (let i = 1; i <= count; i++) {
+        const nameField = document.getElementById(`adultName_${i}`);
+        if (nameField && !nameField.value) nameField.value = `Dev Tester ${i}`;
+      }
+      document.getElementById("paymentReference").value = "dev-skip@upi";
+      document.getElementById("rulesAccepted").checked = true;
     }
 
-    zooForm.addEventListener("submit", async (e) => {
-      e.preventDefault();
-      setStatus("info", "Verifying ID documents with AI and generating your PDF ticket...");
+    function submitWithDevSkip() {
+      fillDevDefaults();
+      document.getElementById("paymentStatus").value = "DEV_SKIPPED";
+      document.getElementById("totalAmount").value = "0";
+
+      // Make file upload optional during Dev Skip if no file is attached yet
+      const fileInputs = zooForm.querySelectorAll('input[type="file"]');
+      fileInputs.forEach((f) => f.removeAttribute("required"));
+
+      submitForm(true);
+    }
+
+    renderAdultFields();
+    updatePricing();
+
+    // 7. Status & Image Download Helper
+    function setStatus(type, message, imageHref = null, showPreview = true) {
+      statusEl.className = type;
+      statusMessage.textContent = message;
+
+      if (imageHref) {
+        ticketDownloadBox.style.display = "block";
+        downloadImgBtn.href = imageHref;
+        downloadImgBtn.download = `Zoo-Ticket-${bookingDateInput.value}.png`;
+
+        if (showPreview) {
+          ticketPreviewImg.src = imageHref;
+          ticketPreviewImg.style.display = "block";
+        } else {
+          ticketPreviewImg.style.display = "none";
+        }
+      } else {
+        ticketDownloadBox.style.display = "none";
+        ticketPreviewImg.style.display = "none";
+      }
+    }
+
+    // 8. Submit FormData to Vercel API
+    async function submitForm(isDevSkip = false) {
+      if (!isDevSkip) {
+        document.getElementById("paymentStatus").value = "PAID";
+        updatePricing();
+      }
+
+      const userEmail = emailInput.value;
+      setStatus(
+        "info",
+        isDevSkip
+          ? `🛠️ [Dev Skip] Sending verification request to ${userEmail}...`
+          : `Processing payment & sending verification request to ${userEmail}...`
+      );
+
       submitBtn.disabled = true;
+      devSkipBtn.disabled = true;
       submitBtn.classList.add("loading");
-      btnText.textContent = "Verifying & Generating...";
+      btnText.textContent = "Processing...";
 
       const formData = new FormData(zooForm);
 
@@ -601,31 +932,59 @@
 
         if (!response.ok) {
           const errData = await response.json();
-          throw new Error(errData.message || "Verification failed.");
+          throw new Error(errData.message || "Verification request failed.");
         }
 
-        if (contentType.includes("application/pdf")) {
+        if (contentType.startsWith("image/")) {
           const blob = await response.blob();
-          const downloadUrl = URL.createObjectURL(blob);
-          const a = document.createElement("a");
-          a.href = downloadUrl;
-          a.download = `Zoo-Ticket-${bookingDateInput.value}.pdf`;
-          document.body.appendChild(a);
-          a.click();
-          a.remove();
-
-          setStatus("success", "✅ IDs verified! Your Zoo Ticket PDF has downloaded.");
+          const imageUrl = URL.createObjectURL(blob);
+          setStatus(
+            "success",
+            `✅ Processed! You have received your pass on your email (${userEmail}).`,
+            imageUrl,
+            true
+          );
+        } else if (contentType.includes("application/pdf")) {
+          const blob = await response.blob();
+          const pdfUrl = URL.createObjectURL(blob);
+          downloadImgBtn.textContent = "⬇️ Download Ticket Pass";
+          setStatus(
+            "success",
+            `✅ Processed! You have received your pass on your email (${userEmail}).`,
+            pdfUrl,
+            false
+          );
         } else {
           const result = await response.json();
-          setStatus(result.approved ? "success" : "error", result.message || "Processed.");
+          let imageHref = null;
+          if (result.imageUrl) {
+            imageHref = result.imageUrl;
+          } else if (result.imageBase64) {
+            imageHref = result.imageBase64.startsWith("data:")
+              ? result.imageBase64
+              : `data:image/png;base64,${result.imageBase64}`;
+          }
+
+          setStatus(
+            result.approved !== false ? "success" : "error",
+            result.message || `✅ Processed! You have received your pass on your email (${userEmail}).`,
+            imageHref,
+            Boolean(imageHref)
+          );
         }
       } catch (err) {
         setStatus("error", "❌ " + err.message);
       } finally {
         submitBtn.disabled = false;
+        devSkipBtn.disabled = false;
         submitBtn.classList.remove("loading");
-        btnText.textContent = "Verify IDs & Generate Ticket PDF";
+        updatePricing();
       }
+    }
+
+    zooForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      submitForm(false);
     });
   </script>
 
