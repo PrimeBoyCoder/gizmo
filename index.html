@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>City Zoo - Online Ticket Booking</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 550px; margin: 40px auto; padding: 20px; line-height: 1.5; }
+    label { display: block; font-weight: 600; margin-top: 14px; }
+    input[type="number"], input[type="text"], input[type="email"], input[type="date"], input[type="file"] {
+      width: 100%; padding: 10px; margin-top: 5px; box-sizing: border-box; border: 1px solid #ccc; border-radius: 5px;
+    }
+    .adult-card { background: #f8f9fa; border: 1px solid #e0e0e0; padding: 15px; border-radius: 6px; margin-top: 15px; }
+    .adult-card h4 { margin: 0 0 10px 0; color: #2c5e3b; }
+    .rules-box { background: #fffbe6; border: 1px solid #ffe58f; padding: 12px; border-radius: 6px; margin-top: 20px; font-size: 0.9rem; }
+    .checkbox-row { display: flex; align-items: flex-start; gap: 10px; margin-top: 12px; cursor: pointer; }
+    .checkbox-row input { width: auto; margin-top: 4px; }
+    button { width: 100%; padding: 12px; margin-top: 20px; background: #2c5e3b; color: white; border: none; border-radius: 6px; font-size: 1rem; font-weight: bold; cursor: pointer; }
+    button:disabled { background: #999; cursor: not-allowed; }
+    #status { margin-top: 15px; font-weight: 600; text-align: center; }
+  </style>
+</head>
+<body>
+
+  <h2>🦁 City Zoo Ticket Booking</h2>
+
+  <form id="zooForm">
+    <label for="bookingDate">Date of Booking</label>
+    <input type="date" id="bookingDate" name="bookingDate" required />
+
+    <label for="email">Email Address (for ticket copy & updates)</label>
+    <input type="email" id="email" name="email" placeholder="you@example.com" required />
+
+    <label for="numAdults">Number of Adults (Age 12+)</label>
+    <input type="number" id="numAdults" name="numAdults" min="1" max="10" value="1" required />
+
+    <label for="numChildren">Number of Children (Below Age 12)</label>
+    <input type="number" id="numChildren" name="numChildren" min="0" max="10" value="0" required />
+
+    <!-- Dynamic Adult Name & ID Proof pairs render here -->
+    <div id="adultsContainer"></div>
+
+    <div class="rules-box">
+      <strong>Zoo Rules & Regulations (Compulsory):</strong>
+      <ul>
+        <li>Do not feed, tease, or throw objects at the animals.</li>
+        <li>Original ID proof uploaded below must be shown at the entry gate.</li>
+        <li>Single-use plastics and outside food are strictly prohibited.</li>
+        <li>Children below age 12 must be accompanied by an adult at all times.</li>
+      </ul>
+      <label class="checkbox-row">
+        <input type="checkbox" id="rulesAccepted" name="rulesAccepted" required />
+        <span>I have read and agree to follow all Zoo Rules & Regulations.</span>
+      </label>
+    </div>
+
+    <button type="submit" id="submitBtn">Verify IDs & Generate Ticket PDF</button>
+  </form>
+
+  <p id="status"></p>
+
+  <script>
+    const bookingDateInput = document.getElementById("bookingDate");
+    const numAdultsInput = document.getElementById("numAdults");
+    const adultsContainer = document.getElementById("adultsContainer");
+    const zooForm = document.getElementById("zooForm");
+    const statusEl = document.getElementById("status");
+    const submitBtn = document.getElementById("submitBtn");
+
+    // 1. Set today's exact date as default (YYYY-MM-DD in local time)
+    const today = new Date();
+    const yyyy = today.getFullYear();
+    const mm = String(today.getMonth() + 1).padStart(2, "0");
+    const dd = String(today.getDate()).padStart(2, "0");
+    const todayStr = `${yyyy}-${mm}-${dd}`;
+    bookingDateInput.value = todayStr;
+    bookingDateInput.min = todayStr;
+
+    // 2. Render Adult Name + ID Proof pairs dynamically
+    function renderAdultFields() {
+      const count = Math.max(1, Math.min(10, parseInt(numAdultsInput.value) || 1));
+      adultsContainer.innerHTML = "";
+
+      for (let i = 1; i <= count; i++) {
+        const card = document.createElement("div");
+        card.className = "adult-card";
+        card.innerHTML = `
+          <h4>Adult ${i} Details</h4>
+          <label for="adultName_${i}">Full Name (as on ID)</label>
+          <input type="text" id="adultName_${i}" name="adultName_${i}" placeholder="Enter Adult ${i} Name" required />
+
+          <label for="adultId_${i}">ID Proof for Adult ${i} (Image or PDF)</label>
+          <input type="file" id="adultId_${i}" name="adultId_${i}" accept="image/*,.pdf" required />
+        `;
+        adultsContainer.appendChild(card);
+      }
+    }
+
+    numAdultsInput.addEventListener("input", renderAdultFields);
+    renderAdultFields(); // Initialize Adult 1 on page load
+
+    // 3. Submit FormData to Vercel API & download returned PDF
+    zooForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      statusEl.textContent = "Uploading IDs & verifying with AI... This may take 10–20 seconds.";
+      statusEl.style.color = "#333";
+      submitBtn.disabled = true;
+
+      const formData = new FormData(zooForm);
+
+      try {
+        const response = await fetch("/api/book-ticket", {
+          method: "POST",
+          body: formData
+        });
+
+        const contentType = response.headers.get("content-type");
+
+        if (!response.ok) {
+          const errData = await response.json();
+          throw new Error(errData.message || "Verification failed.");
+        }
+
+        if (contentType && contentType.includes("application/pdf")) {
+          const blob = await response.blob();
+          const downloadUrl = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = downloadUrl;
+          a.download = `Zoo-Ticket-${bookingDateInput.value}.pdf`;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+
+          statusEl.textContent = "✅ IDs verified! Your Zoo Ticket PDF has downloaded.";
+          statusEl.style.color = "green";
+        } else {
+          const result = await response.json();
+          statusEl.textContent = result.message || "Processed.";
+          statusEl.style.color = result.approved ? "green" : "red";
+        }
+      } catch (err) {
+        statusEl.textContent = "❌ " + err.message;
+        statusEl.style.color = "red";
+      } finally {
+        submitBtn.disabled = false;
+      }
+    });
+  </script>
+
+</body>
+</html>
