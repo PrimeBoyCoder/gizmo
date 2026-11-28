@@ -36,9 +36,9 @@ export default async function handler(req, res) {
     const numAdults = parseInt(getVal("numAdults") || "1", 10);
     const numChildren = parseInt(getVal("numChildren") || "0", 10);
     const totalAmount = parseFloat(getVal("totalAmount") || String(numAdults * 100));
-    const paymentMethod = getVal("paymentMethod") || "UPI";
-    const paymentReference = getVal("paymentReference");
-    const paymentStatus = getVal("paymentStatus") || "PAID";
+    const paymentMethod = getVal("paymentMethod") || "UPI_QR";
+    const paymentReference = getVal("paymentReference").trim();
+    const paymentStatus = getVal("paymentStatus") || "UNPAID";
     const isDevSkip = paymentStatus === "DEV_SKIPPED";
 
     if (!bookingDate || !email) {
@@ -48,12 +48,20 @@ export default async function handler(req, res) {
       });
     }
 
+    // Block processing if payment is neither completed nor skipped via Dev option
+    if (!isDevSkip && (paymentStatus !== "PAID" || !paymentReference)) {
+      return res.status(402).json({
+        approved: false,
+        message: "Payment is required before processing your booking."
+      });
+    }
+
     const n8nForm = new FormData();
     n8nForm.append("bookingDate", bookingDate);
     n8nForm.append("email", email);
     n8nForm.append("numAdults", String(numAdults));
     n8nForm.append("numChildren", String(numChildren));
-    n8nForm.append("totalAmount", String(totalAmount));
+    n8nForm.append("totalAmount", String(isDevSkip ? 0 : totalAmount));
     n8nForm.append("currency", "INR");
     n8nForm.append("paymentMethod", paymentMethod);
     n8nForm.append("paymentReference", paymentReference);
@@ -66,7 +74,7 @@ export default async function handler(req, res) {
       const name = getVal(`adultName_${i}`);
       const idFile = getFile(`adultId_${i}`);
 
-      if (!name || (!idFile && !isDevSkip)) {
+      if (!name || !idFile) {
         return res.status(400).json({
           approved: false,
           message: `Adult ${i} requires both a full name and a valid ID document.`
@@ -77,16 +85,14 @@ export default async function handler(req, res) {
       adultsSummary.push({
         adultNumber: i,
         name,
-        idFileField: idFile ? `adultId_${i}` : null
+        idFileField: `adultId_${i}`
       });
 
-      if (idFile) {
-        const buffer = fs.readFileSync(idFile.filepath);
-        const blob = new Blob([buffer], {
-          type: idFile.mimetype || "application/octet-stream"
-        });
-        n8nForm.append(`adultId_${i}`, blob, idFile.originalFilename || `adult_${i}_id`);
-      }
+      const buffer = fs.readFileSync(idFile.filepath);
+      const blob = new Blob([buffer], {
+        type: idFile.mimetype || "application/octet-stream"
+      });
+      n8nForm.append(`adultId_${i}`, blob, idFile.originalFilename || `adult_${i}_id`);
     }
 
     const allInputs = {
@@ -97,7 +103,7 @@ export default async function handler(req, res) {
       pricing: {
         adultUnitPrice: 100,
         childUnitPrice: 0,
-        totalAmount,
+        totalAmount: isDevSkip ? 0 : totalAmount,
         currency: "INR",
         paymentMethod,
         paymentReference,
