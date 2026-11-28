@@ -1,0 +1,7 @@
+{
+  "name": "zoo-ticket-app",
+  "version": "1.0.0",
+  "dependencies": {
+    "formidable": "^3.5.1"
+  }
+}
