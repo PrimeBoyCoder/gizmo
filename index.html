@@ -50,14 +50,6 @@
       position: relative;
     }
 
-    .header-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      margin-bottom: 12px;
-    }
-
     .header-badge {
       display: inline-flex;
       align-items: center;
@@ -70,24 +62,7 @@
       font-weight: 600;
       letter-spacing: 0.04em;
       text-transform: uppercase;
-    }
-
-    .dev-skip-btn {
-      background: rgba(250, 204, 21, 0.18);
-      color: #fef08a;
-      border: 1px dashed rgba(250, 204, 21, 0.6);
-      padding: 5px 11px;
-      border-radius: 8px;
-      font-family: inherit;
-      font-size: 0.74rem;
-      font-weight: 700;
-      cursor: pointer;
-      transition: all 0.2s ease;
-    }
-
-    .dev-skip-btn:hover {
-      background: rgba(250, 204, 21, 0.3);
-      color: #ffffff;
+      margin-bottom: 12px;
     }
 
     .header h1 {
@@ -354,7 +329,7 @@
       color: var(--text-muted);
     }
 
-    /* Payment Summary & Methods */
+    /* Payment Summary, QR Code & Methods */
     .payment-card {
       background: #f8fafc;
       border: 1.5px solid var(--border);
@@ -425,8 +400,74 @@
       box-shadow: 0 0 0 3px var(--ring);
     }
 
+    /* QR Code Box */
+    .qr-panel {
+      margin-top: 14px;
+      padding: 16px;
+      background: #ffffff;
+      border: 1.5px solid #bbf7d0;
+      border-radius: 12px;
+      text-align: center;
+    }
+
+    .qr-wrapper {
+      display: inline-flex;
+      padding: 10px;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      margin-bottom: 8px;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.04);
+    }
+
+    .qr-wrapper img {
+      width: 164px;
+      height: 164px;
+      display: block;
+    }
+
+    .qr-upi-id {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--primary);
+      margin-bottom: 2px;
+    }
+
+    .qr-subtext {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+    }
+
     .pay-subinput {
       margin-top: 12px;
+      text-align: left;
+    }
+
+    .pay-confirm-btn {
+      width: 100%;
+      margin-top: 10px;
+      padding: 10px 14px;
+      background: #15803d;
+      color: #ffffff;
+      border: none;
+      border-radius: 9px;
+      font-family: inherit;
+      font-size: 0.86rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.2s ease;
+    }
+
+    .pay-confirm-btn:hover {
+      background: #166534;
+    }
+
+    .pay-confirm-btn.confirmed {
+      background: #dcfce7;
+      color: #166534;
+      border: 1.5px solid #86efac;
+      cursor: default;
     }
 
     /* Rules Box */
@@ -614,12 +655,9 @@
 
   <div class="container">
     <div class="header">
-      <div class="header-top">
-        <div class="header-badge">AI-Verified Digital Pass</div>
-        <button type="button" class="dev-skip-btn" onclick="fillDevDefaults()">⚡ Dev Auto-Fill</button>
-      </div>
+      <div class="header-badge">AI-Verified Digital Pass</div>
       <h1>🦁 City Zoo Entry Ticket</h1>
-      <p>Submit your IDs for AI verification and confirm via email to receive your pass.</p>
+      <p>Complete payment and submit your IDs for AI verification & email delivery.</p>
     </div>
 
     <form id="zooForm">
@@ -662,7 +700,7 @@
       <div class="section-title">Adult ID Verification</div>
       <div id="adultsContainer"></div>
 
-      <div class="section-title">Payment Summary & Method</div>
+      <div class="section-title">Payment Summary & QR Code</div>
       <div class="payment-card">
         <div class="price-row">
           <span id="adultBreakdown">Adults (1 × ₹100)</span>
@@ -678,12 +716,12 @@
         </div>
 
         <input type="hidden" id="totalAmount" name="totalAmount" value="100" />
-        <input type="hidden" id="paymentStatus" name="paymentStatus" value="PAID" />
+        <input type="hidden" id="paymentStatus" name="paymentStatus" value="UNPAID" />
 
         <label style="margin-bottom: 8px;">Select Payment Method</label>
         <div class="payment-methods">
           <label class="pay-option">
-            <input type="radio" name="paymentMethod" value="UPI" checked onchange="togglePaymentInput()" />
+            <input type="radio" name="paymentMethod" value="UPI_QR" checked onchange="togglePaymentInput()" />
             <div class="pay-box">📱<span>UPI / QR</span></div>
           </label>
           <label class="pay-option">
@@ -696,8 +734,21 @@
           </label>
         </div>
 
-        <div class="pay-subinput" id="paymentReferenceBox">
-          <input type="text" id="paymentReference" name="paymentReference" placeholder="Enter UPI ID (e.g., rohan@okaxis)" />
+        <!-- Dynamic QR Code Section for UPI -->
+        <div class="qr-panel" id="qrPanel">
+          <div class="qr-wrapper">
+            <img id="paymentQrImg" alt="Scan UPI QR Code to Pay" />
+          </div>
+          <div class="qr-upi-id">UPI ID: cityzoo@upi</div>
+          <div class="qr-subtext" id="qrAmountHint">Scan with GPay, PhonePe, or Paytm to pay ₹100</div>
+
+          <div class="pay-subinput">
+            <input type="text" id="paymentReference" name="paymentReference" placeholder="Enter 12-digit UPI Transaction / UTR ID" oninput="resetPaymentConfirmation()" />
+          </div>
+
+          <button type="button" id="confirmPayBtn" class="pay-confirm-btn" onclick="confirmPayment()">
+            ✓ I Have Completed Payment (₹100)
+          </button>
         </div>
       </div>
 
@@ -716,13 +767,13 @@
       </div>
 
       <div class="action-group">
-        <button type="submit" id="submitBtn" class="submit-btn">
+        <button type="submit" id="submitBtn" class="submit-btn" disabled>
           <span class="spinner"></span>
-          <span id="btnText">Pay ₹100 & Verify Email</span>
+          <span id="btnText">Complete Payment to Submit (₹100)</span>
         </button>
 
         <button type="button" id="devSkipBtn" class="dev-submit-btn" onclick="submitWithDevSkip()">
-          🛠️ Developer Skip Payment & Submit Now
+          🛠️ Skip Payment (Dev)
         </button>
       </div>
 
@@ -740,6 +791,9 @@
 
   <script>
     const ADULT_PRICE = 100;
+    const MERCHANT_UPI = "cityzoo@upi";
+    const MERCHANT_NAME = "City Zoo Ticketing";
+
     const bookingDateInput = document.getElementById("bookingDate");
     const emailInput = document.getElementById("email");
     const numAdultsInput = document.getElementById("numAdults");
@@ -754,6 +808,10 @@
     const submitBtn = document.getElementById("submitBtn");
     const devSkipBtn = document.getElementById("devSkipBtn");
     const btnText = document.getElementById("btnText");
+    const confirmPayBtn = document.getElementById("confirmPayBtn");
+    const paymentStatusInput = document.getElementById("paymentStatus");
+
+    let isPaymentConfirmed = false;
 
     // 1. Set today's exact local date as default
     const today = new Date();
@@ -764,7 +822,7 @@
     bookingDateInput.value = todayStr;
     bookingDateInput.min = todayStr;
 
-    // 2. Price Calculation Updater
+    // 2. Price & Dynamic QR Code Updater
     function updatePricing() {
       const adults = Math.max(1, parseInt(numAdultsInput.value, 10) || 1);
       const children = Math.max(0, parseInt(numChildrenInput.value, 10) || 0);
@@ -775,19 +833,74 @@
       document.getElementById("childBreakdown").textContent = `Children (${children} × ₹0)`;
       document.getElementById("totalAmountDisplay").textContent = `₹${total}`;
       document.getElementById("totalAmount").value = total;
-      btnText.textContent = `Pay ₹${total} & Verify Email`;
+      document.getElementById("qrAmountHint").textContent = `Scan with GPay, PhonePe, or Paytm to pay ₹${total}`;
+
+      // Update dynamic UPI QR Code with exact payable amount
+      const upiUri = `upi://pay?pa=${encodeURIComponent(MERCHANT_UPI)}&pn=${encodeURIComponent(MERCHANT_NAME)}&am=${total}&cu=INR&tn=${encodeURIComponent("City Zoo Entry Pass")}`;
+      document.getElementById("paymentQrImg").src =
+        `https://api.qrserver.com/v1/create-qr-code/?size=180x180&color=14532d&data=${encodeURIComponent(upiUri)}`;
+
+      if (isPaymentConfirmed) {
+        confirmPayBtn.textContent = `✅ Payment Verified (₹${total})`;
+        btnText.textContent = `Submit & Verify Email (₹${total} Paid)`;
+        submitBtn.disabled = false;
+      } else {
+        confirmPayBtn.textContent = `✓ I Have Completed Payment (₹${total})`;
+        btnText.textContent = `Complete Payment to Submit (₹${total})`;
+        submitBtn.disabled = true;
+      }
     }
 
-    // 3. Payment Method Placeholder Switcher
+    function resetPaymentConfirmation() {
+      if (isPaymentConfirmed) {
+        isPaymentConfirmed = false;
+        paymentStatusInput.value = "UNPAID";
+        confirmPayBtn.classList.remove("confirmed");
+        updatePricing();
+      }
+    }
+
+    function confirmPayment() {
+      const refVal = document.getElementById("paymentReference").value.trim();
+      if (!refVal) {
+        setStatus("error", "⚠️ Please enter your Transaction / Reference ID before confirming payment.");
+        document.getElementById("paymentReference").focus();
+        return;
+      }
+      statusEl.className = "";
+      statusEl.style.display = "none";
+      isPaymentConfirmed = true;
+      paymentStatusInput.value = "PAID";
+      confirmPayBtn.classList.add("confirmed");
+      updatePricing();
+    }
+
+    // 3. Payment Method Switcher
     function togglePaymentInput() {
       const selected = document.querySelector('input[name="paymentMethod"]:checked').value;
+      const qrWrapper = document.querySelector(".qr-wrapper");
+      const qrUpiId = document.querySelector(".qr-upi-id");
+      const qrHint = document.getElementById("qrAmountHint");
       const refInput = document.getElementById("paymentReference");
-      if (selected === "UPI") {
-        refInput.placeholder = "Enter UPI ID (e.g., rohan@okaxis)";
+      const total = document.getElementById("totalAmount").value;
+
+      resetPaymentConfirmation();
+
+      if (selected === "UPI_QR") {
+        qrWrapper.style.display = "inline-flex";
+        qrUpiId.style.display = "block";
+        qrHint.textContent = `Scan with GPay, PhonePe, or Paytm to pay ₹${total}`;
+        refInput.placeholder = "Enter 12-digit UPI Transaction / UTR ID";
       } else if (selected === "Card") {
-        refInput.placeholder = "Last 4 digits or Cardholder Name (e.g., 4242)";
+        qrWrapper.style.display = "none";
+        qrUpiId.style.display = "none";
+        qrHint.textContent = `Enter your Card Payment Reference / Auth Code for ₹${total}`;
+        refInput.placeholder = "Card Payment Reference / Last 4 digits";
       } else {
-        refInput.placeholder = "Bank Name (e.g., HDFC Bank)";
+        qrWrapper.style.display = "none";
+        qrUpiId.style.display = "none";
+        qrHint.textContent = `Enter your Net Banking Transaction Reference for ₹${total}`;
+        refInput.placeholder = "Bank Transaction Reference ID";
       }
     }
 
@@ -799,6 +912,7 @@
       if (next !== current) {
         input.value = next;
         if (inputId === "numAdults") renderAdultFields();
+        resetPaymentConfirmation();
         updatePricing();
       }
     }
@@ -851,26 +965,15 @@
       }
     }
 
-    // 6. Developer Helpers (Auto-Fill & Skip Payment)
-    function fillDevDefaults() {
-      if (!emailInput.value) emailInput.value = "testprofileatp@gmail.com";
-      const count = parseInt(numAdultsInput.value, 10) || 1;
-      for (let i = 1; i <= count; i++) {
-        const nameField = document.getElementById(`adultName_${i}`);
-        if (nameField && !nameField.value) nameField.value = `Dev Tester ${i}`;
-      }
-      document.getElementById("paymentReference").value = "dev-skip@upi";
-      document.getElementById("rulesAccepted").checked = true;
-    }
-
+    // 6. Single Dev Option: Skip Payment Only
     function submitWithDevSkip() {
-      fillDevDefaults();
-      document.getElementById("paymentStatus").value = "DEV_SKIPPED";
-      document.getElementById("totalAmount").value = "0";
+      if (!zooForm.reportValidity()) return;
 
-      // Make file upload optional during Dev Skip if no file is attached yet
-      const fileInputs = zooForm.querySelectorAll('input[type="file"]');
-      fileInputs.forEach((f) => f.removeAttribute("required"));
+      paymentStatusInput.value = "DEV_SKIPPED";
+      document.getElementById("totalAmount").value = "0";
+      if (!document.getElementById("paymentReference").value.trim()) {
+        document.getElementById("paymentReference").value = "DEV_SKIPPED";
+      }
 
       submitForm(true);
     }
@@ -880,6 +983,7 @@
 
     // 7. Status & Image Download Helper
     function setStatus(type, message, imageHref = null, showPreview = true) {
+      statusEl.style.display = "block";
       statusEl.className = type;
       statusMessage.textContent = message;
 
@@ -902,17 +1006,21 @@
 
     // 8. Submit FormData to Vercel API
     async function submitForm(isDevSkip = false) {
+      if (!isDevSkip && !isPaymentConfirmed) {
+        setStatus("error", "⚠️ Please complete and confirm your payment before submitting.");
+        return;
+      }
+
       if (!isDevSkip) {
-        document.getElementById("paymentStatus").value = "PAID";
-        updatePricing();
+        paymentStatusInput.value = "PAID";
       }
 
       const userEmail = emailInput.value;
       setStatus(
         "info",
         isDevSkip
-          ? `🛠️ [Dev Skip] Sending verification request to ${userEmail}...`
-          : `Processing payment & sending verification request to ${userEmail}...`
+          ? `🛠️ [Dev Skip Payment] Sending verification request to ${userEmail}...`
+          : `Payment confirmed! Sending verification request to ${userEmail}...`
       );
 
       submitBtn.disabled = true;
@@ -975,7 +1083,6 @@
       } catch (err) {
         setStatus("error", "❌ " + err.message);
       } finally {
-        submitBtn.disabled = false;
         devSkipBtn.disabled = false;
         submitBtn.classList.remove("loading");
         updatePricing();
